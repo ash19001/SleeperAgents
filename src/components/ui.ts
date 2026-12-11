@@ -21,3 +21,8 @@ export const HEADING = "text-[1.02rem] leading-snug font-bold text-ink";
 
 // The yellow highlighter swipe for a figure that answers the question.
 export const MARKER = "marker font-bold";
+
+// An evidenced figure in the answer's sentence: bold at rest; the highlighter
+// swipes in on hover or focus, as it does under a citation.
+export const FIGURE =
+  "relative isolate font-bold whitespace-nowrap before:absolute before:inset-y-0 before:-inset-x-[0.16em] before:-z-10 before:origin-left before:scale-x-0 before:rounded-[2px] before:bg-hl before:transition-transform before:duration-300 before:ease-out hover:text-hl-ink hover:before:scale-x-100 focus-visible:text-hl-ink focus-visible:before:scale-x-100";

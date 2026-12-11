@@ -19,7 +19,7 @@ export function Mark({ className }: { className?: string }) {
 export function TopBar({ mode, household }: { mode: Mode; household: Household }) {
   return (
     <>
-      <header className="border-b-4 border-hl bg-letterhead text-letterhead-ink">
+      <header className="border-b-4 border-letterhead-2 bg-letterhead text-letterhead-ink">
         <div className="gutter flex h-16 items-center gap-3">
           <Mark className="-ml-1.5 size-10 flex-none" />
           <h1 className="text-[1.3rem] leading-none font-extrabold tracking-[-0.015em] whitespace-nowrap">Why My Bill</h1>

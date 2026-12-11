@@ -2,7 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import { type FormEvent, useState } from "react";
-import { BUTTON, BUTTON_QUIET, BUTTON_QUIET_SMALL, FIELD, HEADING } from "./ui";
+import { BUTTON_QUIET, BUTTON_QUIET_SMALL, FIELD, HEADING } from "./ui";
 import { fmtDate, fmtDateTime } from "@/lib/format";
 import type { AuditEntry, Note } from "@/lib/types";
 
@@ -88,7 +88,7 @@ export function NotesCard({ notes, audit, onAdd, onKeep, suggestedNote, lastQues
           className={`${FIELD} min-h-16 resize-y py-2.5`}
         />
         <div className="flex flex-wrap gap-2">
-          <button type="submit" className={BUTTON}>Save note</button>
+          <button type="submit" className={BUTTON_QUIET}>Save note</button>
           <button
             type="button"
             className={BUTTON_QUIET}

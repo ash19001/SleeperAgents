@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
-/* The bill, highlighted: a navy statement letterhead with a yellow rule, a
-   white page beside a pale blue-grey rail, yellow for the main action, and a
-   yellow highlighter on the figures that answer the question. Selection is
-   navy, so state never rests on yellow against white. Light in every colour scheme. */
+/* The bill, highlighted: a navy statement letterhead, a white page beside a
+   pale blue-grey rail, yellow for the one main action (Ask), and a yellow
+   highlighter on the change; other evidenced figures take it on hover or
+   focus. Selection is navy, so state never rests on yellow against white.
+   Light in every colour scheme. */
 :root {
   --ground: #eef1f6;
   --surface: #ffffff;

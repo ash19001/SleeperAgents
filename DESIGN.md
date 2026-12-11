@@ -231,15 +231,15 @@ components:
 
 **Creative North Star: "The Bill, Highlighted"**
 
-The screen is a supplier's "your bill explained" statement that the household has gone over with a highlighter. A navy letterhead with a yellow rule along its foot runs across the top; below it the page is two flat planes, a white page where the household asks and reads the answer, and a pale blue-grey rail beside it holding their bills and notes. Navy ink carries the text; a flat yellow marker band sits behind the few figures that answer the question, and the same yellow fills the one main action. Each highlighted figure opens the query behind it, so the highlight is both emphasis and proof.
+The screen is a supplier's "your bill explained" statement that the household has gone over with a highlighter. A navy letterhead with a pale blue-grey rule along its foot runs across the top; below it the page is two flat planes, a white page where the household asks and reads the answer, and a pale blue-grey rail beside it holding their bills and notes. Navy ink carries the text; a flat yellow marker band sits behind the change, the figure that answers the question, and the same yellow fills the one main action, Ask. The other evidenced figures in the answer are bold, and the band swipes under them on hover or focus. Each of these figures opens the query behind it, so the highlight is both emphasis and proof.
 
 Density is that of a statement, not a dashboard: ruled ledger rows, a ruled line of From / To / Days / Change, labelled bars drawn at true length to one right edge, and plain sentences. Nothing on the page is boxed as a card; space, the two planes and rules do the grouping. Libre Franklin carries everything with tabular figures, so money lines up. Surfaces are flat at rest; depth appears only for things that float over the page (tooltip, evidence drawer). The page is light in every colour scheme (`color-scheme: only light`, in CSS and the viewport meta), so browsers' automatic dark modes do not repaint it; there is no dark theme.
 
 The world refuses the category default of an assistant chat beside KPI tiles on grey cards.
 
 **Key Characteristics:**
-- Navy letterhead with a 4px yellow foot rule; a white page beside a blue-grey rail; no cards.
-- Yellow for the main action and as a highlighter on evidence; selection and state in navy.
+- Navy letterhead with a 4px letterhead-mist foot rule; a white page beside a blue-grey rail; no cards.
+- Three yellow things at rest (the mark's highlighted line, Ask and the change); the highlighter comes to other evidence on hover or focus; selection and state in navy.
 - Ruled statement rows with a heavy ink top rule and light rules between.
 - Tabular Libre Franklin throughout; weight, not new faces, makes the hierarchy.
 - Flat at rest; shadow only on floating layers.
@@ -250,7 +250,7 @@ The world refuses the category default of an assistant chat beside KPI tiles on 
 Navy and yellow on paper: a cool, inky statement palette with one hot accent kept to action and evidence.
 
 ### Primary
-- **Highlighter Yellow** (`highlighter-yellow`, CSS `--primary` and `--hl`): the fill of the main action buttons (Ask, Save note, "Save bill and explain it") with navy text (11.6:1), the marker band on evidenced figures, the letterhead's foot rule, the selected bar's 6px cap, focus rings and text selection.
+- **Highlighter Yellow** (`highlighter-yellow`, CSS `--primary` and `--hl`): the fill of the main action buttons (Ask, "Save bill and explain it") with navy text (11.6:1), the marker band on the change (and on other evidenced figures on hover or focus), the mark's highlighted line, focus rings and text selection.
 - **Highlighter Yellow Hover** (`highlighter-yellow-hover`): main-action hover only (navy text holds 10.0:1).
 - **Highlighter Wash** (`highlighter-wash`): a pale tint for household-note IDs, household-note quotes and notices in the drawer and triage card.
 
@@ -275,7 +275,7 @@ Navy and yellow on paper: a cool, inky statement palette with one hot accent kep
 - **Select Wash** (`select-wash`): pressed quiet buttons, the "Supported" and "High confidence" tags.
 
 ### Named Rules
-**The Yellow Rule.** Yellow (`highlighter-yellow`) is for the main action, the letterhead's foot rule, the highlighter on the figures that answer the question (the change and the two largest supported causes), the selected chart bar's cap, focus rings and text selection. State and selection are never shown in yellow on white: tabs, pressed buttons, focused fields, the selected bar and timeline dots are navy (`selected`). Ticks and status icons are ink, and no tag or label is yellow.
+**The Yellow Rule.** Yellow (`highlighter-yellow`) is for the main action, the highlighter on the change (the two largest supported causes in the sentence take it on hover or focus, as citations do), the mark's highlighted line, focus rings and text selection. At rest the opening screen shows three yellow things: the mark's line, Ask and the change. Save note is a quiet button. State and selection are never shown in yellow on white: tabs, pressed buttons, focused fields, the selected bar and timeline dots are navy (`selected`). Ticks and status icons are ink, and no tag or label is yellow.
 
 **The Bars Hold Rule.** Chart bars hold 3:1 against their plane (bar slate 3.3:1 on paper, and on the rail).
 
@@ -296,7 +296,7 @@ Navy and yellow on paper: a cool, inky statement palette with one hot accent kep
 - **Wordmark** (800, 1.3rem, -0.015em, line-height 1): "Why My Bill" in the letterhead.
 - **Ask label** (800, 1.15rem, -0.01em): "Ask why a bill changed"; one step above Title because the ask box is the page's main control.
 - **Title** (700, 1.02rem, snug): section and block headings ("Your bills", "Household notes", "Where the £ went", "Why it changed").
-- **Answer** (400, 1.08rem, 1.7, max 68-70ch): the 2-4 sentence answer, with figures in bold and evidenced figures marked.
+- **Answer** (400, 1.08rem, 1.7, max 68-70ch): the 2-4 sentence answer, with figures in bold; evidenced figures take the marker on hover or focus.
 - **Body** (400, 16px, 1.55): everything else, including the answer's meta line and cause explanations (ink-soft, max 66ch, 1rem). Nothing on the page is set under 12px (0.75rem).
 - **Supporting** (400, 0.92rem): example questions, agent and trace detail lines, notices.
 - **Label** (400, 0.875rem): answer-line labels, status text, "Try:".
@@ -312,7 +312,7 @@ Navy and yellow on paper: a cool, inky statement palette with one hot accent kep
 
 ## Layout
 
-Two planes under a full-width letterhead and over a full-width footer, with no page-wide cap; the side gutter is 16px on phones and 32px from 1024px (both clear the safe-area insets). The letterhead is a 64px navy bar with a 4px yellow rule along its foot.
+Two planes under a full-width letterhead and over a full-width footer, with no page-wide cap; the side gutter is 16px on phones and 32px from 1024px (both clear the safe-area insets). The letterhead is a 64px navy bar with a 4px letterhead-mist rule along its foot.
 
 From `lg` (1024px) the page is two columns at full height. On the left, the rail (`minmax(300px, 380px)`, desk ground, a 1px line on its right) holds "Your bills" (tabs and chart) and then "Household notes" under a top rule, 32px apart. On the right, the main plane (paper) centres its content at a maximum of 1080px: the ask box, then a 1px line, then the answer section, 40px apart with 40px above the answer. Content starts 32px below the letterhead (40px from `lg`) and ends 56px above the footer. Below `lg` the order is ask, answer, then the rail, which takes a top rule instead of a side rule. A navy footer closes the page: the product line and one line per mode saying the household is made up (letterhead mist, 0.875rem, 24px padding).
 

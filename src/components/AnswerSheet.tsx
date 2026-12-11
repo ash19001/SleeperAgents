@@ -1,13 +1,13 @@
 "use client";
 
 import { ArrowDown, ArrowRight, ArrowUp, Check, CircleQuestionMark, Database, FileText, Info, NotebookPen, ShieldCheck, ThumbsDown, ThumbsUp, X } from "lucide-react";
-import { type CSSProperties, type KeyboardEvent, type ReactNode, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useState } from "react";
 import { Chips } from "./Chip";
 import { LiveProgress } from "./LiveProgress";
 import { Sheet } from "./Sheet";
 import { TraceList } from "./TraceList";
 import { TriageCard } from "./TriageCard";
-import { BUTTON, BUTTON_QUIET_SMALL, HEADING, MARKER } from "./ui";
+import { BUTTON, BUTTON_QUIET_SMALL, FIGURE, HEADING, MARKER } from "./ui";
 import { postJson } from "@/lib/client";
 import { money } from "@/lib/format";
 import { CAUSE_NAMES, PART_NAMES, UTILITIES, VERDICTS } from "@/lib/labels";
@@ -321,8 +321,10 @@ function BillPair({ answer: a, bills }: { answer: Answer; bills: Bill[] }) {
   );
 }
 
-// The highlighter goes on the few figures that answer the question: the
-// change itself and the two biggest causes the tests supported.
+// The few figures that answer the question (the change itself and the two
+// biggest causes the tests supported) open their sources from the sentence;
+// they take the highlighter on hover or focus. At rest only the change in the
+// answer line carries it.
 function markedFacts(a: Answer): Set<string> {
   const targets = new Set([money(Math.abs(a.change_gbp))]);
   a.causes
@@ -337,7 +339,6 @@ function markedFacts(a: Answer): Set<string> {
 // citations. A marked figure carries the highlighter and opens its sources.
 function RichText({ text, answer, marked, onOpen }: { text: string; answer: Answer; marked: Set<string>; onOpen: Open }) {
   const seen = new Set<string>();
-  let order = 0;
   const nodes: ReactNode[] = [];
   let refs: string[] = [];
   const flush = () => {
@@ -361,7 +362,7 @@ function RichText({ text, answer, marked, onOpen }: { text: string; answer: Answ
     else if (marked.has(f.id) && !seen.has(f.id)) {
       seen.add(f.id);
       nodes.push(
-        <button key={i} type="button" onClick={() => onOpen(f.id)} title={`Where ${f.value} comes from`} style={{ "--i": order++ } as CSSProperties} className={MARKER}>
+        <button key={i} type="button" onClick={() => onOpen(f.id)} title={`Where ${f.value} comes from`} className={FIGURE}>
           {f.value}
         </button>,
       );
