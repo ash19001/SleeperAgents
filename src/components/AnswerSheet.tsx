@@ -238,7 +238,8 @@ function AnswerBody({ answer: a, mode, bills, trace, onOpen, onMemoryChanged }: 
         <RichText text={a.answer_markdown} answer={a} marked={marked} onOpen={onOpen} />
       </p>
       <div className="grid gap-6">
-        <div role="tablist" aria-label="Answer detail" className="flex overflow-x-auto border-b border-line">
+        {/* The bottom line is drawn inside the row, so the tabs never hang below it and the row can't scroll vertically. */}
+        <div role="tablist" aria-label="Answer detail" className="flex overflow-x-auto shadow-[inset_0_-1px_0_var(--line)]">
           {TABS.map(([t, label, short]) => (
             <button
               key={t}
@@ -250,7 +251,7 @@ function AnswerBody({ answer: a, mode, bills, trace, onOpen, onMemoryChanged }: 
               tabIndex={t === tab ? 0 : -1}
               onClick={() => setTab(t)}
               onKeyDown={onTabKey}
-              className={`-mb-px flex-none border-b-[3px] px-3 pt-1 pb-2.5 font-semibold whitespace-nowrap transition-colors first:pl-0 ${
+              className={`flex-none border-b-[3px] px-3 pt-1 pb-2.5 font-semibold whitespace-nowrap transition-colors first:pl-0 ${
                 t === tab ? "border-selected text-ink" : "border-transparent text-muted hover:text-ink"
               }`}
             >
