@@ -4,7 +4,7 @@ Mode: Review · 9 Dec 2026 · second pass 11 Dec 2026, against the current check
 Scope: the Next.js app in `src/` (one page, `/`). `video/` and `docs/` are out of scope.
 Looked at: `/` in preview mode at 375, 390, 768, 1280 and 1440 px wide: the opening answer, the three answer tabs, the evidence drawer (side sheet and phone bottom sheet), a saved note, a clarifying question, a bill with no preview answer, and a 14px blur test. Live mode (the agents' progress rows, the add-a-bill form, the triage view) needs API keys, so those screens were judged from the code. The recorded replay answers in `eval/answers/` were searched for copy tells.
 K, S, R, H and C are required. U, A, M and P are suggestions: ADAPTED means the app does it differently, or leaves it out, on purpose.
-`[ ]` lines are open and each has a card on the review site (`.design-review/`, http://localhost:4333): 6 required, 6 marked "Suggestion".
+After the review (11 Dec): the user approved 10 cards and rejected 2. The 10 are built on branch `premium-design-checklist-2026-12-09` and marked FIXED; S10 and R24 are KEPT. The built fixes wait for a re-check of all 116 points. Cards and decisions stay in `.design-review/`.
 
 ## K · Key point
 - [x] K1 Unique through research — PASS: the app has an idea of its own, "the bill, highlighted": the household's own statement gone over with a yellow highlighter, where every highlighted figure opens the query that produced it, so the highlight is both the emphasis and the proof (DESIGN.md "Creative North Star", PRODUCT.md Positioning; seen on screen). Looked at: PRODUCT.md and DESIGN.md; web searches for UK bill explainers, bill-explaining apps and the rival entry Kilowhy (nothing public found for it); read British Gas "A handy guide to your energy bill", Citizens Advice "If you think you've been charged too much for your energy" and So Energy "Why is my energy bill so high?". All three are general articles or checklists with stock photos that never use the reader's own figures or show where a number comes from, so this idea could not be moved onto them unchanged. DESIGN.md also names the category default it refuses (an assistant chat beside KPI tiles on grey cards)
@@ -19,7 +19,7 @@ K, S, R, H and C are required. U, A, M and P are suggestions: ADAPTED means the 
 - [x] S7 Low-contrast text — PASS: muted #59647a is 5.9:1 on white and 5.3:1 on the rail; mist #c3cbe0 on navy is 9.5:1; navy on yellow 11.6:1; brick on its wash 5.7:1; link blue 6.9:1 (globals.css:13-36; checked on screen)
 - [x] S8 3 icon boxes in a row — PASS: no feature boxes; the empty state is a plain two-column tick list (AnswerSheet.tsx:47-58)
 - [x] S9 Pills and badges — PASS: nothing sits above a headline; the only tags are verdicts and confidence (4px corners, one per cause), which carry the test result and tell "Supported" from "Not enough data" in one list (AnswerSheet.tsx:461-478)
-- [ ] S10 Lucide icons everywhere — CONFLICT: lucide-react is the only icon set, 17 icons across 8 components (AnswerSheet.tsx:3, BillsCard.tsx:3, NotesCard.tsx:3, EvidenceDrawer.tsx:3, AddBillForm.tsx:3, LiveProgress.tsx:3, TraceList.tsx:1, TriageCard.tsx:1)
+- [x] S10 Lucide icons everywhere — KEPT (rejected on the review site, 11 Dec, no note): lucide-react is the only icon set, 17 icons across 8 components (AnswerSheet.tsx:3, BillsCard.tsx:3, NotesCard.tsx:3, EvidenceDrawer.tsx:3, AddBillForm.tsx:3, LiveProgress.tsx:3, TraceList.tsx:1, TriageCard.tsx:1)
 - [x] S11 Untouched shadcn and Tailwind defaults — PASS: no shadcn; every colour, radius and shadow is a project token (globals.css:7-84, components/ui.ts)
 - [x] S13 Cursor-following beam — PASS: no `mousemove` handlers; pointer events only drive the chart tooltip (BillsChart.tsx:60-61)
 - [x] S14 Buttons fade on hover — PASS: hovers change fill and border (ui.ts:5-11); opacity is used only for disabled and busy
@@ -31,7 +31,7 @@ K, S, R, H and C are required. U, A, M and P are suggestions: ADAPTED means the 
 
 ## R · AI-slop signs from research
 - [x] R2 Rounded corners on everything — PASS: radii are chosen per element: 2px marker, 3-4px tags, 6px controls, 12px sheet top; sections have no corners. The one nested pair (the 6px Close button inside the phone sheet's 12px corner) keeps to half the outer radius (DESIGN.md Shapes; seen on screen)
-- [ ] R4 No type hierarchy — CONFLICT: body text is 15px (globals.css:144), below the 16px floor; 18 different sizes render on the opening screen, down to 10.9px citations (Chip.tsx:16) and 11px chart labels (BillsChart.tsx:96)
+- [x] R4 No type hierarchy — FIXED (approved 11 Dec, built on the review branch; awaiting the re-check): body text is 16px (globals.css), cause explanations 1rem, verdict tags and note IDs 13px, citations and chart labels 12px; the smallest text on the opening screen at 1280 is now 12px (was 10.9px), and chart months fit at 375 (commit bc655aa; DESIGN.md updated)
 - [x] R5 All-caps eyebrow labels — PASS: no `uppercase` in src/; labels are sentence case
 - [x] R6 Monospace as a costume — PASS: mono only on SQL, hashes, receipts, contract IDs and column names (EvidenceDrawer.tsx:140,150; TraceList.tsx:39; TriageCard.tsx:54-70)
 - [x] R7 The same shadow on every card — PASS: one shadow token, used only on the tooltip and the drawer, which float (globals.css:42,184; BillsChart.tsx:126)
@@ -40,13 +40,13 @@ K, S, R, H and C are required. U, A, M and P are suggestions: ADAPTED means the 
 - [x] R13 Card soup — PASS: no cards; two planes, rules and space do the grouping (BillDesk.tsx:143-190; seen at 1280)
 - [x] R14 Everything the same weight — PASS: the ask box and the answer line lead; the rail is quieter and narrower; the content takes the width
 - [x] R15 Sections that don't match — PASS: one token set and one set of button and field classes (components/ui.ts) across every block
-- [ ] R16 Misalignment, overflow and broken on phones — CONFLICT: the answer's tab row shows a stray vertical scroll stepper at its right edge at 768, 1280 and 1440 (the row is 39px tall with 40px of content because `overflow-x-auto` also makes it scroll vertically; AnswerSheet.tsx:241,253). No horizontal overflow at 375, 390, 768, 1280 or 1440. On phones the citations are also tiny: 16 × 11 px tap targets with 10.9px text; those two fixes are shown on the U13 and R4 cards
+- [x] R16 Misalignment, overflow and broken on phones — FIXED (approved 11 Dec, built on the review branch; awaiting the re-check): the tab row's line is an inset shadow and the tabs no longer hang below it, so there is nothing to scroll vertically: at 1280 the row measures 42/42 with no scrollbar (AnswerSheet.tsx; commit 08a63a0). No horizontal overflow at 375, 390 or 1280. The tiny citation tap targets are fixed under U13 and R4
 - [x] R17 Decorative clutter — PASS: no ornaments; each line of helper text explains a control or the data
 - [x] R19 Three-tier pricing with a glowing middle — PASS: no pricing
 - [x] R20 Stat banners — PASS: no banner of boasts. The answer line (From / To / Days / Change) is the answer's own content: the two bills being compared, real figures, no count-up (AnswerSheet.tsx:290-321)
 - [x] R21 Stock dashboard shell — PASS: no icon sidebar, card grid or donut; a letterhead over two planes
 - [x] R22 Logo strips and borrowed logos — PASS: no logos; the footer names the technology the app really uses, in text (BillDesk.tsx:195)
-- [ ] R24 Icon tiles and stock metaphors — CONFLICT: a shield, one of the stock metaphors, marks "Checked in code" (AnswerSheet.tsx:455) and the verified contract (TriageCard.tsx:73, where it sits beside a tick that says the same thing). No icon tiles anywhere
+- [x] R24 Icon tiles and stock metaphors — KEPT (rejected on the review site, 11 Dec, no note): a shield, one of the stock metaphors, marks "Checked in code" (AnswerSheet.tsx:455) and the verified contract (TriageCard.tsx:73, where it sits beside a tick that says the same thing). No icon tiles anywhere
 - [x] R26 Fake live indicators — PASS: no pulsing dots; the spinner in LiveProgress.tsx:59 tracks real streamed steps and the "Preview" label is the real mode
 - [x] R28 Flat button hierarchy — PASS: a large yellow Ask, a quiet outlined style and a small quiet size (ui.ts); no one-off styles and no wrapping labels at 390. The screen does carry two yellow buttons, one per form (Ask, and Save note at NotesCard.tsx:91); the C3 card proposes making Save note quiet
 - [x] R50 Stock charts and widgets — PASS: the bills chart and the £ split are hand-built bars in palette colours, drawn to one £ scale from real data (BillsChart.tsx, AnswerSheet.tsx:393-439)
@@ -65,7 +65,7 @@ K, S, R, H and C are required. U, A, M and P are suggestions: ADAPTED means the 
 - [x] R41 Hover effects on everything — PASS: hover states only on buttons, tabs, bars, links and evidence rows, all clickable
 - [x] R42 Heavy effects — PASS: no parallax, scroll-jacking, carousels or animated backgrounds; reduced motion is honoured (globals.css:217)
 - [x] R44 Things that do nothing — PASS: clicked every control in preview mode: example questions, Ask, bars, tabs, highlighted figures, citations, drawer Back and Close, Copy SQL, Save note, the heat pump example, thumbs; all respond. No "#" links
-- [ ] R45 Default leftovers, titles and previews — CONFLICT: no Open Graph or Twitter tags and no social preview image, so a shared link shows a bare title (layout.tsx:8-11; confirmed in the page head). Title, description and favicon are custom
+- [x] R45 Default leftovers, titles and previews — FIXED (approved 11 Dec, built on the review branch; awaiting the re-check): Open Graph and Twitter tags (layout.tsx) and a generated 1200 × 630 preview image in the app's look, with the January gas question and £19.77 highlighted (app/opengraph-image.tsx); twitter:image falls back to it. SITE_URL, if set, makes the image URL absolute; without it Next.js uses localhost (commit 965bd64)
 - [x] R47 Invented proof — PASS: no testimonials, stats or logos; the household is made up and the footer says so (PRODUCT.md "Evidence on Hand")
 - [x] R48 Missing real business details — N/A: a hackathon entry with no business, premises or contact route behind it
 - [x] R49 Did anyone decide? — PASS: measured against K1's idea, each major element has a one-line reason: navy and yellow are the letterhead and the highlighter, Libre Franklin is the statement face with tabular money, the first screen is the ask box over the marked-up answer, the order is ask, answer, then bills, and the copy is plain British English (DESIGN.md; the screen matches it)
@@ -77,13 +77,13 @@ K, S, R, H and C are required. U, A, M and P are suggestions: ADAPTED means the 
 
 ## C · Colour
 - [x] C1 60/30/10 — PASS: white and blue-grey planes, navy letterhead, footer and ink, yellow for the action and the highlighter; brick and blue appear only on signed money (globals.css:7-45). The number of yellow elements is counted under C3
-- [ ] C3 Count your accent: three max — CONFLICT: yellow sits on 9 elements on the opening screen at 1280: the letterhead rule (TopBar.tsx:22), the highlighted line in the logo (TopBar.tsx:11), Ask (ui.ts:5-8), the change figure (AnswerSheet.tsx:312), three highlighted figures in the sentence (AnswerSheet.tsx:363), the selected bar's cap (BillsChart.tsx:69) and Save note (NotesCard.tsx:91). A saved note adds a pale yellow ID tag
+- [x] C3 Count your accent: three max — FIXED (approved 11 Dec, built on the review branch; awaiting the re-check): yellow at rest on the opening screen at 1280 is down to three: the mark's highlighted line, Ask and the change figure. The letterhead rule is letterhead mist, the figures in the sentence are bold and take the highlighter on hover or focus, the selected bar has no yellow cap, Save note is a quiet button (TopBar.tsx, AnswerSheet.tsx, BillsChart.tsx, NotesCard.tsx, ui.ts; commit e0c371e; DESIGN.md's Yellow Rule updated)
 - [x] C4 Tint your grays — PASS: every neutral leans to the letterhead navy on purpose (#eef1f6, #f5f7fa, #dce1ea, ink #0b1530); none is an untinted grey. They follow the navy rather than the yellow accent, which keeps the page cool beside the letterhead
 - [x] C5 Blur test — PASS: at 14px blur the 1440 screen reads as three flat zones (navy band, white page, blue-grey rail) with small yellow spots; their number is the C3 conflict
 
 ## U · UI patterns
 - [x] U1 Skeleton loaders — ADAPTED: no skeletons. While a question is answered the last answer stays and dims (BillDesk.tsx:153), and in live mode the agents' rows fill in as they report with a running clock (LiveProgress.tsx): showing the agents' work is one of the product's principles, so the real progress replaces a placeholder
-- [ ] U2 Optimistic updates — CONFLICT (suggestion): a saved note appears only after the server answers (BillDesk.tsx:128-133, NotesCard.tsx:34-48; nothing changed on screen while a save was in flight, and the old "Write a note first." line stayed up), and the thumbs stay pressed if saving fails (AnswerSheet.tsx:643-661)
+- [x] U2 Optimistic updates — FIXED (approved 11 Dec, built on the review branch; awaiting the re-check): Save note shows the note at once, marked "Saving", and the saved note takes the same row; on failure it comes out and the text goes back in the field (NotesCard.tsx). A thumb un-presses if its feedback isn't saved (AnswerSheet.tsx; commit c658904)
 - [x] U3 Command menu — ADAPTED: left out on purpose. The page has one main action and the ask box is already the place to type what you want; DESIGN.md's "Ask and Answer First Rule" keeps the question field in one place only
 - [x] U4 Shortcut hints — N/A: no menus of actions
 - [x] U5 Undo toasts — N/A: nothing can be deleted; a flagged note is brought back with "Keep"
@@ -91,9 +91,9 @@ K, S, R, H and C are required. U, A, M and P are suggestions: ADAPTED means the 
 - [x] U7 Pre-rendering — N/A: a single page with no links to other pages
 - [x] U8 BlurHash placeholders — N/A: no images
 - [x] U9 View transitions — N/A: no cards or thumbnails that open into a detail view
-- [ ] U10 Swipe-to-dismiss sheets — CONFLICT (suggestion): on phones the evidence drawer is a bottom sheet (globals.css:174-185) that closes only with Close or a tap on the backdrop; it can't be dragged down (EvidenceDrawer.tsx:33-43)
+- [x] U10 Swipe-to-dismiss sheets — FIXED (approved 11 Dec, built on the review branch; awaiting the re-check): on phones the drawer's navy strip has a grab handle and drags the sheet down: it follows the finger, closes past 90px or on a flick, springs back otherwise (EvidenceDrawer.tsx; commit 8303fc3)
 - [x] U11 Interruptible animations — PASS: hover and press use CSS transitions, which reverse from where they are; nothing blocks input while it plays
-- [ ] U13 Hit slop — CONFLICT (suggestion): citation buttons (E1, E3…) measure 16 × 11 px with no larger tap area (Chip.tsx:16); two often sit side by side. R16 counts this too
+- [x] U13 Hit slop — FIXED (approved 11 Dec, built on the review branch; awaiting the re-check): citations have 5px more room each side and an invisible tap area 46px tall that reaches 9px past the ends of a run (Chip.tsx; commit d6f09a7)
 - [x] U14 Safe area insets — PASS: `viewportFit: "cover"` (layout.tsx:16) with `env(safe-area-inset-*)` on the gutter, the root and the drawer (globals.css:87-93,137-138; EvidenceDrawer.tsx:44,57)
 - [x] U15 One-time code autofill — N/A: no sign-in or codes
 - [x] U16 Tabular numbers — PASS: `font-variant-numeric: tabular-nums` on body (globals.css:146); money columns align on screen
@@ -113,7 +113,7 @@ K, S, R, H and C are required. U, A, M and P are suggestions: ADAPTED means the 
 - [x] A9 Ease-in-out for moves — N/A: nothing moves from one place to another
 - [x] A10 Start popovers at 0.95 — PASS: nothing grows from scale 0; the chart tooltip appears in place and the drawer is a sheet that slides (globals.css:204-215)
 - [x] A11 Enter from the trigger — PASS: the drawer enters from the edge it is docked to (right on wide screens, bottom on phones); the tooltip sits on its bar
-- [ ] A12 Exit to the trigger — CONFLICT (suggestion): the evidence drawer has an entrance but no exit: on Close it vanishes in one frame, with its backdrop (globals.css:189-191 animates `[open]` only; EvidenceDrawer.tsx:27)
+- [x] A12 Exit to the trigger — FIXED (approved 11 Dec, built on the review branch; awaiting the re-check): on Close, Escape or a tap on the backdrop the drawer leaves the way it came (down on phones, out to the right on wide screens) in 200ms while the backdrop fades; reduced motion closes at once (globals.css, EvidenceDrawer.tsx; commit 8c34d36)
 - [x] A13 No bounce on everyday UI — PASS: no overshoot in any curve
 - [x] A14 Don't tween while held — N/A: nothing can be dragged today (applies once U10 is fixed)
 - [x] A15 Make exits 20% shorter — N/A: nothing has an animated exit to time; the drawer's missing exit is A12's card, whose fix uses 200ms out against 260ms in
@@ -123,9 +123,9 @@ K, S, R, H and C are required. U, A, M and P are suggestions: ADAPTED means the 
 - [x] A19 Rubber band past bounds — N/A: no carousels or scroll-snapped tracks
 
 ## M · Animation hacks
-- [ ] M3 Shake on error — CONFLICT (suggestion): saving an empty note only prints "Write a note first." in grey (NotesCard.tsx:38), the same look as a success line; the add-a-bill form's errors are a line of red text (AddBillForm.tsx:179). No field turns red, shakes or takes the focus
+- [x] M3 Shake on error — FIXED (approved 11 Dec, built on the review branch; awaiting the re-check): an empty Save note, or a bill the server turns down, marks the field it is about brick red (aria-invalid), shakes it once (360ms, not with reduced motion) and focuses it; the message turns the same red; typing clears it (ui.ts, NotesCard.tsx, AddBillForm.tsx; commits bf99f3e, 58c1508)
 - [x] M4 Directional slides — N/A: no stepper or multi-step flow
-- [ ] M5 Smooth height: auto — CONFLICT (suggestion): "How this answer was made" and "Memory audit" are `<details>` that snap open and shut while their chevron turns smoothly (TraceList.tsx:17, NotesCard.tsx:114). Both end their sections, so only the footer jumps on wide screens; on phones the rail below jumps too
+- [x] M5 Smooth height: auto — FIXED (approved 11 Dec, built on the review branch; awaiting the re-check): "How this answer was made" and "Memory audit" animate their height in 250ms with interpolate-size and ::details-content, in step with the chevron; unsupported browsers and reduced motion keep the snap (globals.css; commit 214f9d7)
 - [x] M6 Transform, not left — PASS: every animation moves with `transform` (globals.css:116-127,204-215; Chip.tsx:16)
 - [x] M7 Instant theme switch — N/A: one light theme by the owner's decision (PRODUCT.md)
 - [x] M8 Tooltip skip delay — ADAPTED: the only custom tooltip is the chart's value readout, which shows with no delay as the pointer moves from bar to bar (BillsChart.tsx:60-63): it is the way to read the chart, so a 600ms wait would get in the way. Citation hints use the browser's own `title` delay
