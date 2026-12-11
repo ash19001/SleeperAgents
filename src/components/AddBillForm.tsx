@@ -100,7 +100,7 @@ export function AddBillForm({ utility, period, onSaved, onCancel }: {
   const sum = CHARGES.reduce((t, c) => t + num(c), 0);
   const adds = values.total_gbp ? Math.round(sum * 100) === Math.round(num("total_gbp") * 100) : null;
 
-  async function save(e: React.FormEvent) {
+  async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     setError("");
