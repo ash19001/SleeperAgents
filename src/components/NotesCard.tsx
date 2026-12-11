@@ -1,8 +1,8 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
-import { type FormEvent, useState } from "react";
-import { BUTTON_QUIET, BUTTON_QUIET_SMALL, FIELD, HEADING } from "./ui";
+import { type FormEvent, useRef, useState } from "react";
+import { BUTTON_QUIET, BUTTON_QUIET_SMALL, FIELD, HEADING, shake } from "./ui";
 import { fmtDate, fmtDateTime } from "@/lib/format";
 import type { AuditEntry, Note } from "@/lib/types";
 
@@ -20,7 +20,9 @@ export function NotesCard({ notes, audit, onAdd, onKeep, suggestedNote, lastQues
   onAsk: (question: string) => void;
 }) {
   const [text, setText] = useState("");
-  const [status, setStatus] = useState<{ message: string; askAgain: boolean } | null>(null);
+  const [status, setStatus] = useState<{ message: string; askAgain: boolean; error?: boolean } | null>(null);
+  const [invalid, setInvalid] = useState(false);
+  const field = useRef<HTMLTextAreaElement>(null);
   // A note being saved shows in the list at once, marked "Saving", under the ID
   // it will most likely get; the saved note takes its place (same ID, same row).
   const [pending, setPending] = useState<{ id: string; text: string } | null>(null);
@@ -32,7 +34,7 @@ export function NotesCard({ notes, audit, onAdd, onKeep, suggestedNote, lastQues
       await onKeep(id);
       setStatus({ message: `Kept ${id}: answers use it again.`, askAgain: Boolean(lastQuestion) });
     } catch (err) {
-      setStatus({ message: `Couldn't keep ${id}: ${(err as Error).message}`, askAgain: false });
+      setStatus({ message: `Couldn't keep ${id}: ${(err as Error).message}`, askAgain: false, error: true });
     }
   }
 
@@ -40,7 +42,11 @@ export function NotesCard({ notes, audit, onAdd, onKeep, suggestedNote, lastQues
     e.preventDefault();
     const value = text.trim();
     if (!value) {
-      setStatus({ message: "Write a note first.", askAgain: false });
+      // The empty field turns brick red, shakes once and takes the focus.
+      setStatus({ message: "Write a note first.", askAgain: false, error: true });
+      setInvalid(true);
+      field.current?.focus();
+      shake(field.current);
       return;
     }
     if (pending) return;
@@ -53,7 +59,7 @@ export function NotesCard({ notes, audit, onAdd, onKeep, suggestedNote, lastQues
     } catch (err) {
       // Taken back out of the list, and the text goes back in the field.
       setText((t) => (t.trim() ? t : value));
-      setStatus({ message: `Couldn't save the note: ${(err as Error).message}`, askAgain: false });
+      setStatus({ message: `Couldn't save the note: ${(err as Error).message}`, askAgain: false, error: true });
     } finally {
       setPending(null);
     }
@@ -94,8 +100,15 @@ export function NotesCard({ notes, audit, onAdd, onKeep, suggestedNote, lastQues
           id="note-text"
           name="note"
           rows={2}
+          ref={field}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            setInvalid(false);
+            setStatus((s) => (s?.error ? { ...s, error: false } : s));
+          }}
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? "note-status" : undefined}
           placeholder="We installed a heat pump on 15 March 2026"
           className={`${FIELD} min-h-16 resize-y py-2.5`}
         />
@@ -106,13 +119,14 @@ export function NotesCard({ notes, audit, onAdd, onKeep, suggestedNote, lastQues
             className={BUTTON_QUIET}
             onClick={() => {
               setText(suggestedNote);
+              setInvalid(false);
               document.getElementById("note-text")?.focus();
             }}
           >
             Use the heat pump example
           </button>
         </div>
-        <div role="status" className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
+        <div id="note-status" role="status" className={`flex flex-wrap items-center gap-2 text-sm ${status?.error ? "font-semibold text-rise" : "text-ink-2"}`}>
           {status?.message}
           {status?.askAgain && (
             <button type="button" className={BUTTON_QUIET_SMALL} onClick={() => onAsk(lastQuestion)}>

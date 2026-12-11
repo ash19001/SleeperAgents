@@ -3,7 +3,7 @@
 import { Check, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
-import { BUTTON, BUTTON_QUIET, BUTTON_QUIET_SMALL, FIELD } from "./ui";
+import { BUTTON, BUTTON_QUIET, BUTTON_QUIET_SMALL, FIELD, shake } from "./ui";
 import { postJson } from "@/lib/client";
 import { money } from "@/lib/format";
 import { UTILITIES } from "@/lib/labels";
@@ -49,6 +49,19 @@ const WATER: Field[] = [
 
 const CHARGES = ["energy_gbp", "standing_gbp", "adjustment_gbp", "water_gbp", "sewerage_gbp", "water_standing_gbp", "sewerage_standing_gbp"];
 const INPUT = `${FIELD} h-10`;
+// Which field a save error is about, so it can be marked: schema errors name
+// the field ("total_gbp: …"), the bill checks say it in words.
+const ERROR_FIELDS: [RegExp, string][] = [
+  [/must start after/, "period_from"],
+  [/between 1 and 70 days/, "period_to"],
+  [/closing reading/, "closing_read"],
+  [/charges add up/, "total_gbp"],
+];
+function fieldFor(message: string, fields: Field[]): string | null {
+  const said = new Set(ERROR_FIELDS.filter(([re]) => re.test(message)).map(([, name]) => name));
+  return fields.find((f) => said.has(f.name) || new RegExp(`(^|[\\s;])${f.name}:`).test(message))?.name ?? null;
+}
+
 const monthName = (period: string) => new Date(`${period}-01T00:00:00Z`).toLocaleString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
 export function AddBillForm({ utility, period, onSaved, onCancel }: {
@@ -63,6 +76,7 @@ export function AddBillForm({ utility, period, onSaved, onCancel }: {
   const [readType, setReadType] = useState<"actual" | "estimated">("actual");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
+  const [bad, setBad] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -88,7 +102,9 @@ export function AddBillForm({ utility, period, onSaved, onCancel }: {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    const form = e.currentTarget;
     setError("");
+    setBad(null);
     setSaving(true);
     const body: Record<string, unknown> = { utility, read_type: readType };
     for (const f of fields) body[f.name] = f.type === "date" ? values[f.name] : num(f.name);
@@ -97,7 +113,15 @@ export function AddBillForm({ utility, period, onSaved, onCancel }: {
       const { bill_id } = await postJson<{ bill_id: string }>("/api/bill", body);
       onSaved(bill_id);
     } catch (err) {
-      setError((err as Error).message);
+      // The message turns the form's error red; the field it is about turns
+      // brick red too, shakes once and takes the focus.
+      const message = (err as Error).message;
+      setError(message);
+      const name = fieldFor(message, fields);
+      setBad(name);
+      const input = name ? (form.elements.namedItem(name) as HTMLInputElement | null) : null;
+      input?.focus();
+      shake(input);
     } finally {
       setSaving(false);
     }
@@ -134,7 +158,11 @@ export function AddBillForm({ utility, period, onSaved, onCancel }: {
               inputMode={f.type === "number" ? "decimal" : undefined}
               required={!f.optional}
               value={values[f.name] ?? ""}
-              onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))}
+              onChange={(e) => {
+                setValues((v) => ({ ...v, [f.name]: e.target.value }));
+                if (bad === f.name) setBad(null);
+              }}
+              aria-invalid={bad === f.name || undefined}
               className={INPUT}
             />
             {f.hint && <span className="text-[0.82rem] text-muted">{f.hint}</span>}
@@ -176,7 +204,7 @@ export function AddBillForm({ utility, period, onSaved, onCancel }: {
           Cancel
         </button>
       </div>
-      <p role="status" className="text-sm text-rise">{error}</p>
+      <p role="status" className="text-sm font-semibold text-rise">{error}</p>
     </form>
     </Sheet>
   );

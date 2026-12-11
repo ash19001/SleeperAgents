@@ -12,9 +12,17 @@ const QUIET =
 export const BUTTON_QUIET = `${QUIET} h-10 px-4`;
 export const BUTTON_QUIET_SMALL = `${QUIET} h-8 px-2.5 text-sm`;
 
-// Fields share one look: white, a control border, a yellow focus ring.
+// Fields share one look: white, a control border, a yellow focus ring. A field
+// that needs attention (aria-invalid) takes a brick-red border and outline.
 export const FIELD =
-  "w-full rounded-md border border-control bg-surface px-3 text-ink placeholder:text-muted focus:border-selected focus:outline-3 focus:outline-offset-0 focus:outline-hl";
+  "w-full rounded-md border border-control bg-surface px-3 text-ink placeholder:text-muted focus:border-selected focus:outline-3 focus:outline-offset-0 focus:outline-hl aria-invalid:border-rise aria-invalid:outline-3 aria-invalid:outline-offset-0 aria-invalid:outline-rise-wash aria-invalid:focus:border-rise aria-invalid:focus:outline-rise-wash";
+
+// Shakes a field once (360ms) when it needs attention; not when the reader
+// asks for less motion.
+export function shake(el: HTMLElement | null) {
+  if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  el.animate({ transform: ["translateX(0)", "translateX(-10px)", "translateX(10px)", "translateX(-6px)", "translateX(6px)", "translateX(-3px)", "translateX(0)"] }, { duration: 360 });
+}
 
 // Section headings inside the panels and the answer sheet.
 export const HEADING = "text-[1.02rem] leading-snug font-bold text-ink";
