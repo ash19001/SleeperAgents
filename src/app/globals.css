@@ -215,6 +215,38 @@ dialog.drawer[open] {
   }
 }
 
+/* On close the drawer leaves the way it came (down on phones, out to the
+   right on wide screens) while the backdrop fades, a little quicker than the
+   entrance. EvidenceDrawer adds .closing, then closes the dialog after 200ms. */
+dialog.drawer.closing {
+  animation: drawer-down 200ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+dialog.drawer.closing::backdrop {
+  animation: backdrop-out 200ms linear forwards;
+}
+@media (min-width: 768px) {
+  dialog.drawer.closing {
+    animation-name: drawer-out;
+  }
+}
+@keyframes drawer-down {
+  to {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes drawer-out {
+  to {
+    transform: translateX(32px);
+    opacity: 0;
+  }
+}
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition: none !important;

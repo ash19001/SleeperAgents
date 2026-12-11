@@ -19,13 +19,34 @@ export function EvidenceDrawer({ target, mode, notes, onOpen, onClose }: {
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const closing = useRef(false);
 
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
-    if (target && !d.open) d.showModal();
+    if (target && !d.open) {
+      d.classList.remove("closing");
+      d.showModal();
+    }
     if (!target && d.open) d.close();
   }, [target]);
+
+  // Close, Escape and a tap on the backdrop: the drawer leaves the way it came
+  // (globals.css, .closing), then closes; the close event tells the page.
+  // Straight away when the reader asks for less motion.
+  function dismiss() {
+    const d = dialog.current;
+    if (!d?.open || closing.current) return;
+    const finish = () => {
+      d.close();
+      d.classList.remove("closing");
+      closing.current = false;
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
+    closing.current = true;
+    d.classList.add("closing");
+    setTimeout(finish, 200);
+  }
 
   const kind = target?.ref[0];
   const label = kind === "E" ? `Evidence ${target!.ref}` : kind === "M" ? `Household note ${target!.ref}` : "Where this figure comes from";
@@ -36,8 +57,12 @@ export function EvidenceDrawer({ target, mode, notes, onOpen, onClose }: {
       className="drawer"
       aria-labelledby="drawer-title"
       onClose={onClose}
+      onCancel={(e) => {
+        e.preventDefault();
+        dismiss();
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) dismiss();
       }}
     >
       <div className="grid h-full max-h-[88vh] grid-rows-[auto_minmax(0,1fr)] md:max-h-none">
@@ -50,7 +75,7 @@ export function EvidenceDrawer({ target, mode, notes, onOpen, onClose }: {
             )}
             {label}
           </p>
-          <button type="button" onClick={onClose} className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-semibold text-letterhead-ink hover:bg-white/10">
+          <button type="button" onClick={dismiss} className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-semibold text-letterhead-ink hover:bg-white/10">
             <X aria-hidden className="size-4" />Close
           </button>
         </div>
