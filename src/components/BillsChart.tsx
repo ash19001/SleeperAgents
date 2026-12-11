@@ -28,6 +28,8 @@ export function BillsChart({ bills, selected, previewIds, onPick }: {
   const name = UTILITIES[bills[0].utility].name;
   const anyEstimated = bills.some((b) => b.read_type === "estimated");
   const anyPreview = bills.some((b) => previewIds.includes(b.bill_id));
+  // Narrow columns label every other month, counted from the selected bill.
+  const sel = Math.max(0, bills.findIndex((b) => b.bill_id === selected));
 
   return (
     <div>
@@ -88,14 +90,14 @@ export function BillsChart({ bills, selected, previewIds, onPick }: {
         </div>
 
         <div aria-hidden className="col-start-2 row-start-2 flex pt-1.5">
-          {bills.map((bill) => {
+          {bills.map((bill, i) => {
             const on = bill.bill_id === selected;
             return (
               <span
                 key={bill.bill_id}
-                className={`grid min-w-0 flex-1 justify-items-center gap-px text-center text-[0.75rem] leading-tight ${on ? "font-bold text-ink" : "text-muted"}`}
+                className={`@container grid min-w-0 flex-1 justify-items-center gap-px text-center text-[0.75rem] leading-tight ${on ? "font-bold text-ink" : "text-muted"}`}
               >
-                {shortLabel(bill)}
+                <span className={(i - sel) % 2 ? "@max-[28px]:invisible" : undefined}>{shortLabel(bill)}</span>
                 {bill.read_type === "estimated" && <span className="text-[0.75rem]">Est.</span>}
                 {previewIds.includes(bill.bill_id) && <span className="mt-0.5 size-1.5 rounded-full bg-ink" />}
               </span>
