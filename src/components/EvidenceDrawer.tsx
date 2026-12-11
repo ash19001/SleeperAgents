@@ -1,13 +1,20 @@
 "use client";
 
 import { ArrowLeft, Database, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { BUTTON_QUIET_SMALL } from "./ui";
 import { fmtDate, fmtDateTime } from "@/lib/format";
 import { CAUSE_NAMES, PART_NAMES } from "@/lib/labels";
 import type { Answer, Mode, Note } from "@/lib/types";
 
 export type DrawerTarget = { ref: string; answer: Answer; from?: string } | null;
+
+// Clears what a drag left on the dialog.
+const unstyle = (d: HTMLDialogElement) => {
+  d.style.transition = "";
+  d.style.transform = "";
+  d.style.animation = "";
+};
 
 // Shows the exact query behind an E# citation, the household note behind an
 // M# citation, or every query behind a highlighted figure (F#).
@@ -20,12 +27,14 @@ export function EvidenceDrawer({ target, mode, notes, onOpen, onClose }: {
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const closing = useRef(false);
+  const drag = useRef<{ startY: number; lastY: number; lastT: number; v: number } | null>(null);
 
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
     if (target && !d.open) {
       d.classList.remove("closing");
+      unstyle(d);
       d.showModal();
     }
     if (!target && d.open) d.close();
@@ -40,12 +49,56 @@ export function EvidenceDrawer({ target, mode, notes, onOpen, onClose }: {
     const finish = () => {
       d.close();
       d.classList.remove("closing");
+      unstyle(d);
       closing.current = false;
     };
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
     closing.current = true;
+    d.style.animation = ""; // a drag may have set it to none
     d.classList.add("closing");
     setTimeout(finish, 200);
+  }
+
+  // Phones: the navy strip drags the bottom sheet down. It follows the finger
+  // exactly, closes past 90px or on a flick (keeping the flick's speed), and
+  // springs back otherwise.
+  function grab(e: PointerEvent<HTMLDivElement>) {
+    const d = dialog.current;
+    if (!d || closing.current || matchMedia("(min-width: 768px)").matches || (e.target as Element).closest("button")) return;
+    drag.current = { startY: e.clientY, lastY: e.clientY, lastT: e.timeStamp, v: 0 };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    d.style.transition = "none";
+    d.style.animation = "none";
+  }
+  function pull(e: PointerEvent<HTMLDivElement>) {
+    const d = dialog.current;
+    const g = drag.current;
+    if (!d || !g) return;
+    g.v = (e.clientY - g.lastY) / Math.max(1, e.timeStamp - g.lastT);
+    g.lastY = e.clientY;
+    g.lastT = e.timeStamp;
+    d.style.transform = `translateY(${Math.max(0, e.clientY - g.startY)}px)`;
+  }
+  function release(cancelled: boolean) {
+    const d = dialog.current;
+    const g = drag.current;
+    if (!d || !g) return;
+    drag.current = null;
+    const dy = Math.max(0, g.lastY - g.startY);
+    if (!cancelled && (dy > 90 || g.v > 0.5)) {
+      const ms = Math.max(140, Math.min(320, (d.getBoundingClientRect().height - dy) / Math.max(g.v, 1.2)));
+      closing.current = true;
+      d.style.transition = `transform ${ms}ms cubic-bezier(0.32, 0.72, 0, 1)`;
+      d.style.transform = "translateY(100%)";
+      setTimeout(() => {
+        d.close();
+        unstyle(d);
+        closing.current = false;
+      }, ms);
+    } else {
+      d.style.transition = "transform 300ms cubic-bezier(0.32, 0.72, 0, 1)";
+      d.style.transform = "translateY(0)";
+    }
   }
 
   const kind = target?.ref[0];
@@ -66,7 +119,14 @@ export function EvidenceDrawer({ target, mode, notes, onOpen, onClose }: {
       }}
     >
       <div className="grid h-full max-h-[88vh] grid-rows-[auto_minmax(0,1fr)] md:max-h-none">
-        <div className="flex items-center justify-between gap-3 bg-letterhead py-3 pr-[max(16px,env(safe-area-inset-right,0px))] pl-5 text-letterhead-ink md:pt-[max(12px,env(safe-area-inset-top,0px))] md:pl-6">
+        <div
+          onPointerDown={grab}
+          onPointerMove={pull}
+          onPointerUp={() => release(false)}
+          onPointerCancel={() => release(true)}
+          className="relative flex touch-none items-center justify-between gap-3 bg-letterhead py-3 pr-[max(16px,env(safe-area-inset-right,0px))] pl-5 text-letterhead-ink md:touch-auto md:pt-[max(12px,env(safe-area-inset-top,0px))] md:pl-6"
+        >
+          <span aria-hidden className="absolute top-[5px] left-1/2 h-1 w-9 -translate-x-1/2 rounded-[2px] bg-white/45 md:hidden" />
           <p className="flex items-center gap-2 font-bold">
             {target?.from && (
               <button type="button" onClick={() => onOpen(target.from!)} className="-ml-1.5 grid size-8 place-items-center rounded-md hover:bg-white/10" aria-label="Back to the figure">
