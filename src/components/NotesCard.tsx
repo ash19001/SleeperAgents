@@ -21,6 +21,11 @@ export function NotesCard({ notes, audit, onAdd, onKeep, suggestedNote, lastQues
 }) {
   const [text, setText] = useState("");
   const [status, setStatus] = useState<{ message: string; askAgain: boolean } | null>(null);
+  // A note being saved shows in the list at once, marked "Saving", under the ID
+  // it will most likely get; the saved note takes its place (same ID, same row).
+  const [pending, setPending] = useState<{ id: string; text: string } | null>(null);
+  const rows: (Note & { saving?: boolean })[] =
+    pending && !notes.some((n) => n.id === pending.id) ? [...notes, { ...pending, created: "", saving: true }] : notes;
 
   async function keep(id: string) {
     try {
@@ -38,12 +43,19 @@ export function NotesCard({ notes, audit, onAdd, onKeep, suggestedNote, lastQues
       setStatus({ message: "Write a note first.", askAgain: false });
       return;
     }
+    if (pending) return;
+    setPending({ id: `M${notes.length + 1}`, text: value });
+    setText("");
+    setStatus(null);
     try {
       const note = await onAdd(value);
-      setText("");
       setStatus({ message: `Saved as ${note.id}.`, askAgain: Boolean(lastQuestion) });
     } catch (err) {
+      // Taken back out of the list, and the text goes back in the field.
+      setText((t) => (t.trim() ? t : value));
       setStatus({ message: `Couldn't save the note: ${(err as Error).message}`, askAgain: false });
+    } finally {
+      setPending(null);
     }
   }
 
@@ -56,12 +68,12 @@ export function NotesCard({ notes, audit, onAdd, onKeep, suggestedNote, lastQues
         </p>
       </div>
       <ul className="grid">
-        {notes.length ? (
-          notes.map((n) => (
-            <li key={n.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-0.5 border-t border-rule py-2.5">
+        {rows.length ? (
+          rows.map((n) => (
+            <li key={n.id} className={`grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-0.5 border-t border-rule py-2.5 transition-opacity duration-150 ease-out ${n.saving ? "opacity-60" : ""}`}>
               <span className="rounded-[3px] bg-hl-wash px-1 text-[0.8125rem] font-bold text-ink">{n.id}</span>
               <span className={n.flagged ? "text-ink-2" : undefined}>{n.text}</span>
-              <span className="col-start-2 text-sm text-muted">Added {fmtDate(n.created)}</span>
+              <span className="col-start-2 text-sm text-muted">{n.saving ? "Saving" : `Added ${fmtDate(n.created)}`}</span>
               {n.flagged && (
                 <span className="col-start-2 mt-1 flex flex-wrap items-center gap-2 text-sm">
                   <span className="rounded-[4px] bg-rise-wash px-1.5 py-px font-semibold text-rise">Flagged for review</span>

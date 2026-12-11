@@ -643,6 +643,7 @@ function Feedback({ answer, onMemoryChanged }: { answer: Answer; onMemoryChanged
   const [status, setStatus] = useState("");
 
   async function send(value: "helpful" | "not_helpful") {
+    const before = rating;
     setRating(value);
     try {
       const res = await postJson<{ stored: boolean; flagged?: string[] }>("/api/feedback", { question: answer.question, bill_a: answer.bill_a, bill_b: answer.bill_b, rating: value, memory: answer.memory.map((n) => n.id) });
@@ -658,6 +659,7 @@ function Feedback({ answer, onMemoryChanged }: { answer: Answer; onMemoryChanged
       );
       if (res.stored) onMemoryChanged?.();
     } catch (err) {
+      setRating(before); // the button un-presses: nothing was saved
       setStatus(`Couldn't save feedback: ${(err as Error).message}`);
     }
   }
