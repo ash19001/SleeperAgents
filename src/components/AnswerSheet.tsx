@@ -471,7 +471,7 @@ function CauseItem({ cause, answer, onOpen, quiet }: { cause: Cause; answer: Ans
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 border-b border-rule py-2.5">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className={`inline-flex flex-none items-center gap-1 rounded-[4px] py-px pr-1.5 pl-1 text-[0.78rem] font-semibold whitespace-nowrap ${PILL[cause.verdict]}`}>
+        <span className={`inline-flex flex-none items-center gap-1 rounded-[4px] py-px pr-1.5 pl-1 text-[0.8125rem] font-semibold whitespace-nowrap ${PILL[cause.verdict]}`}>
           <Icon aria-hidden className="size-3" strokeWidth={3} />
           {VERDICTS[cause.verdict]}
         </span>
@@ -482,7 +482,7 @@ function CauseItem({ cause, answer, onOpen, quiet }: { cause: Cause; answer: Ans
       ) : (
         <span />
       )}
-      <p className={`col-span-full max-w-[66ch] text-[0.94rem] ${quiet ? "text-muted" : "text-ink-2"}`}>
+      <p className={`col-span-full max-w-[66ch] text-base ${quiet ? "text-muted" : "text-ink-2"}`}>
         {cause.detail} <Chips refs={[...cause.evidence, ...cause.memory]} answer={answer} onOpen={onOpen} />
       </p>
     </li>

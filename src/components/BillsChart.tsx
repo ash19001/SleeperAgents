@@ -93,10 +93,10 @@ export function BillsChart({ bills, selected, previewIds, onPick }: {
             return (
               <span
                 key={bill.bill_id}
-                className={`grid min-w-0 flex-1 justify-items-center gap-px text-center text-[0.69rem] leading-tight ${on ? "font-bold text-ink" : "text-muted"}`}
+                className={`grid min-w-0 flex-1 justify-items-center gap-px text-center text-[0.75rem] leading-tight ${on ? "font-bold text-ink" : "text-muted"}`}
               >
                 {shortLabel(bill)}
-                {bill.read_type === "estimated" && <span className="text-[0.7rem]">Est.</span>}
+                {bill.read_type === "estimated" && <span className="text-[0.75rem]">Est.</span>}
                 {previewIds.includes(bill.bill_id) && <span className="mt-0.5 size-1.5 rounded-full bg-ink" />}
               </span>
             );

@@ -59,7 +59,7 @@ export function NotesCard({ notes, audit, onAdd, onKeep, suggestedNote, lastQues
         {notes.length ? (
           notes.map((n) => (
             <li key={n.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-0.5 border-t border-rule py-2.5">
-              <span className="rounded-[3px] bg-hl-wash px-1 text-[0.78rem] font-bold text-ink">{n.id}</span>
+              <span className="rounded-[3px] bg-hl-wash px-1 text-[0.8125rem] font-bold text-ink">{n.id}</span>
               <span className={n.flagged ? "text-ink-2" : undefined}>{n.text}</span>
               <span className="col-start-2 text-sm text-muted">Added {fmtDate(n.created)}</span>
               {n.flagged && (

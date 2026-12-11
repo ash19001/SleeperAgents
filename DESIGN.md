@@ -82,7 +82,7 @@ typography:
     fontFeature: "tnum"
   body:
     fontFamily: "Libre Franklin, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "15px"
+    fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.55
     fontFeature: "tnum"
@@ -106,13 +106,13 @@ typography:
     fontFeature: "tnum"
   tag:
     fontFamily: "Libre Franklin, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "0.78rem"
+    fontSize: "0.8125rem"
     fontWeight: 600
     lineHeight: 1.55
     fontFeature: "tnum"
   citation:
     fontFamily: "Libre Franklin, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "0.68rem"
+    fontSize: "0.75rem"
     fontWeight: 600
     lineHeight: 1
   mono:
@@ -297,12 +297,12 @@ Navy and yellow on paper: a cool, inky statement palette with one hot accent kep
 - **Ask label** (800, 1.15rem, -0.01em): "Ask why a bill changed"; one step above Title because the ask box is the page's main control.
 - **Title** (700, 1.02rem, snug): section and block headings ("Your bills", "Household notes", "Where the £ went", "Why it changed").
 - **Answer** (400, 1.08rem, 1.7, max 68-70ch): the 2-4 sentence answer, with figures in bold and evidenced figures marked.
-- **Body** (400, 15px, 1.55): everything else, including the answer's meta line and cause explanations (ink-soft, max 66ch), at 0.94-0.95rem.
+- **Body** (400, 16px, 1.55): everything else, including the answer's meta line and cause explanations (ink-soft, max 66ch, 1rem). Nothing on the page is set under 12px (0.75rem).
 - **Supporting** (400, 0.92rem): example questions, agent and trace detail lines, notices.
 - **Label** (400, 0.875rem): answer-line labels, status text, "Try:".
-- **Caption** (400, 0.82rem): legends, chart notes, form hints, timings; chart axis months sit at 0.69-0.7rem.
-- **Tag** (600, 0.78rem): verdict tags and note IDs.
-- **Citation** (600, 0.68rem, raised 0.42em): evidence references.
+- **Caption** (400, 0.82rem): legends, chart notes, form hints, timings; chart axis months sit at 0.75rem.
+- **Tag** (600, 0.8125rem): verdict tags and note IDs.
+- **Citation** (600, 0.75rem, raised 0.42em): evidence references.
 - **Mono** (0.8rem) for SQL and contract IDs; **Mono small** (0.76rem) for receipts, allowed-column chips and signatures.
 
 ### Named Rules
